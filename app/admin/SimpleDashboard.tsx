@@ -3,6 +3,7 @@ import {useMemo,useState} from 'react';
 import './simple.css';
 import CommunicationCenter from './CommunicationCenter';
 import MetaAdStudio from './MetaAdStudio';
+import ReviewCenter from './ReviewCenter';
 
 type Screen='home'|'leads'|'messages'|'ads'|'google'|'website'|'settings';
 type Lead={id:number;name:string;city:string;project:string;source:string;stage:string;value:number};
@@ -18,7 +19,6 @@ const startLeads:Lead[]=[
 const channels=[{name:'Meta Ads',logo:'m',cost:698,leads:17,description:'Anfragen von Hausbesitzern',color:'#2467c7'},{name:'Google Ads',logo:'G',cost:547,leads:5,description:'Aktive Nachfrage über Google',color:'#ea9c21'}];
 const format=(v:number)=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
 const menu:{key:Screen;label:string;icon:string}[]=[{key:'home',label:'Übersicht',icon:'▦'},{key:'leads',label:'Anfragen & CRM',icon:'◎'},{key:'messages',label:'Nachrichten & Follow-ups',icon:'✉'},{key:'ads',label:'Werbung',icon:'↗'},{key:'google',label:'Google & Bewertungen',icon:'☆'},{key:'website',label:'Website & Blog',icon:'▣'}];
-const defaultReviews=[{name:'Demokunde nach Installation',status:'Vorbereitet'},{name:'Musterprojekt',status:'Vorbereitet'}];
 function Pill({children,color='gray'}:{children:React.ReactNode;color?:'gray'|'green'|'yellow'}){return <span className={'sx-pill '+color}>{children}</span>}
 function Metric({label,value,desc}:{label:string;value:string;desc:string}){return <div className="sx-metric"><span>{label}</span><strong>{value}</strong><small>{desc}</small></div>}
 function Header({mini,title,desc,action}:{mini:string;title:string;desc:string;action?:React.ReactNode}){return <div className="sx-heading"><div><span className="sx-kicker">{mini}</span><h1>{title}</h1><p>{desc}</p></div>{action}</div>}
@@ -31,8 +31,6 @@ export default function SimpleDashboard(){
  const [newLead,setNewLead]=useState({name:'',city:'',project:'PV + Speicher'});
  const [googleTab,setGoogleTab]=useState<'profile'|'reviews'>('reviews');
  const [webTab,setWebTab]=useState<'web'|'blog'>('blog');
- const [requestName,setRequestName]=useState('');
- const [reviews,setReviews]=useState(defaultReviews);
  const [reviewReply,setReviewReply]=useState('');
  const [postInput,setPostInput]=useState('');
  const [posts,setPosts]=useState(['Neues Solarprojekt aus der Region']);
@@ -93,10 +91,7 @@ export default function SimpleDashboard(){
      {screen==='google'&&<>
       <Header mini="GOOGLE SICHTBARKEIT" title="Gefunden werden. Vertrauen aufbauen." desc="Google-Unternehmensprofil und Bewertungen an einer Stelle." action={<button className="sx-outline" onClick={()=>go('settings')}>Google verbinden →</button>}/>
       <div className="sx-tabs"><button className={googleTab==='reviews'?'chosen':''} onClick={()=>setGoogleTab('reviews')}>☆ Bewertungen</button><button className={googleTab==='profile'?'chosen':''} onClick={()=>setGoogleTab('profile')}>⌖ Unternehmensprofil</button></div>
-      {googleTab==='reviews'?<div className="sx-two">
-        <Card title="Bewertung anfragen" sub="Nach einem abgeschlossenen Solarprojekt"><p className="sx-shortcopy">Das System soll zufriedene und unzufriedene Kunden gleichermaßen zu einer ehrlichen Google-Bewertung einladen.</p><label className="sx-field">Kundenname<input placeholder="z. B. Familie Müller" value={requestName} onChange={e=>setRequestName(e.target.value)}/></label><button className="sx-primary full" disabled={!requestName.trim()} onClick={()=>{setReviews(s=>[{name:requestName.trim(),status:'Vorbereitet'},...s]);setRequestName('');show('Bewertungsanfrage als Demo-Entwurf vorbereitet. Keine Nachricht versendet.')}}>Bewertungsanfrage vorbereiten →</button><div className="sx-subtle">Kein automatischer Versand ohne Freigabe und passenden Bewertungslink.</div></Card>
-        <Card title="Anfragen in Vorbereitung" sub="Nur Demo – noch nicht versendet"><div className="sx-review-list">{reviews.map((r,i)=><div key={i}><span className="sx-action-icon">✉</span><div><b>{r.name}</b><small>Google-Bewertung einladen</small></div><Pill color="yellow">{r.status}</Pill></div>)}</div></Card>
-       </div>:<div className="sx-two">
+      {googleTab==='reviews'?<ReviewCenter/>:<div className="sx-two">
         <Card title="Google-Profil von SOLAVOL" sub="Wie Kunden dein Unternehmen finden"><div className="sx-gprofile"><div className="sx-gcover">☀</div><h3>SOLAVOL</h3><p>Photovoltaik · Speicher · Solarenergie</p><Pill color="yellow">Google-Konto nicht verbunden</Pill></div></Card>
         <Card title="Einfach aktuell bleiben" sub="Beiträge und Projektbilder veröffentlichen"><label className="sx-field">Neuer Google-Beitrag<input placeholder="z. B. Neue PV-Anlage in der Ortenau" value={postInput} onChange={e=>setPostInput(e.target.value)}/></label><button className="sx-primary full" disabled={!postInput.trim()} onClick={()=>{setPosts(s=>[postInput.trim(),...s]);setPostInput('');show('Google-Beitrag als Demo-Entwurf gespeichert. Keine Veröffentlichung.')}}>Beitrag vorbereiten →</button><div className="sx-review-list">{posts.map((p,i)=><div key={i}><span className="sx-action-icon">▣</span><div><b>{p}</b><small>Beitragsentwurf</small></div><Pill>Entwurf</Pill></div>)}</div></Card>
        </div>}
